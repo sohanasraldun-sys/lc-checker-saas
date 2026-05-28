@@ -1,0 +1,159 @@
+The DOCX parsing issue is already fixed using mammoth.
+Now implement THREE critical improvements in the extraction and document generation layers ONLY.
+
+========================================
+
+1. DOCUMENT TYPE DETECTION
+   ========================================
+
+Before extracting fields, automatically detect the document type.
+
+Supported document types:
+
+* Letter of Credit (LC)
+* Proforma Invoice
+* Commercial Invoice
+* Bill of Lading (B/L)
+* Packing List
+* Inspection Certificate
+* Inspection Report
+
+Detection must be based on:
+
+* title keywords
+* document headers
+* SWIFT tags
+* common trade phrases
+
+Examples:
+
+* "Documentary Credit", "F20", "IRREVOCABLE" => LC
+* "PROFORMA INVOICE" => Proforma
+* "COMMERCIAL INVOICE" => Commercial Invoice
+* "BILL OF LADING", "SHIPPED ON BOARD" => B/L
+
+Create a clean document_type field for every uploaded file.
+
+========================================
+2. STRICT STRUCTURED FIELD EXTRACTION
+=====================================
+
+Use document-specific extraction rules.
+
+Each document type must extract ONLY fields relevant to that document.
+
+Example:
+
+* LC extracts LC fields only
+* B/L extracts shipment fields only
+* Invoice extracts invoice fields only
+
+Use strict line-by-line parsing.
+
+Never allow:
+
+* multiline contamination
+* clause contamination
+* neighboring field capture
+
+Single-value fields must stop at:
+
+* line break
+* next known label
+* table boundary
+
+Ignore:
+
+* SWIFT clauses
+* UCP references
+* shipping narrative paragraphs
+* carrier declaration text
+* demurrage clauses
+
+========================================
+3. B/L CONTAINER EXTRACTION (VERY IMPORTANT)
+============================================
+
+In the Inspection Report, extract and display ALL container data mentioned in the Bill of Lading.
+
+Required:
+
+* container numbers
+* seal numbers
+* container count
+* container types
+
+Support multiple containers dynamically.
+
+Example:
+CONT1 / SEAL1
+CONT2 / SEAL2
+CONT3 / SEAL3
+
+Do NOT keep only the first container.
+
+Generate a structured array:
+containers: [
+{
+container_no: "",
+seal_no: "",
+type: ""
+}
+]
+
+========================================
+4. CERTIFICATE & REPORT FORMATTING FIX
+======================================
+
+Fix the formatting problems in both Inspection Certificate and Inspection Report generation.
+
+Current issue:
+
+* text overlap
+* field overflow
+* merged values inside cells
+* broken table alignment
+* long text pushing layout
+* inconsistent spacing
+
+Required fixes:
+
+* enforce strict fixed table layout
+* enable text wrapping inside all cells
+* prevent cell auto-expansion
+* apply adaptive font sizing for long values
+* limit multiline fields safely
+* ensure one clean value per field
+* keep all labels and values aligned correctly
+* preserve professional printable formatting
+
+Goods description, applicant, and beneficiary fields must:
+
+* wrap safely
+* maintain table structure
+* never overlap neighboring cells
+
+Container lists must render in clean structured rows.
+
+Conclusion and signature sections must remain properly aligned and never split incorrectly across layout sections.
+
+========================================
+STRICT LIMITS
+=============
+
+Do NOT modify:
+
+* UI
+* workflow
+* AI provider
+* business logic outside extraction/generation
+
+Only improve:
+
+* document classification
+* extraction precision
+* certificate/report formatting
+* container extraction
+
+GOAL:
+Produce professional trade-document parsing and clean print-ready Inspection Certificate and Inspection Report generation with accurate field mapping and structured multi-container reporting.

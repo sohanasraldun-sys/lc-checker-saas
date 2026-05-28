@@ -1,0 +1,57 @@
+You are working on a React + Vite LC Document Checker application.
+The system is currently producing incorrect field filling due to unstructured extraction and inconsistent data sources.
+
+Your task is to FIX the system with minimal changes (no new features, no UI changes, no refactoring beyond what is required).
+
+CORE ARCHITECTURE RULE (VERY IMPORTANT)
+Letter of Credit (LC) document MUST be treated as the PRIMARY SOURCE OF TRUTH (immutable master record).
+All other documents (Proforma Invoice, Commercial Invoice, Bill of Lading) are SECONDARY SOURCES used ONLY for enrichment and validation.
+FIELD SOURCE PRIORITY RULES
+LC fields (must NEVER be overwritten):
+LC Number
+LC Amount
+Applicant
+Beneficiary
+LC Dates
+Document-specific fields:
+Proforma Invoice Number → Proforma only
+Proforma Date → Proforma only
+Commercial Invoice Number → Commercial Invoice only
+Commercial Amount → Commercial Invoice only
+B/L Number → Bill of Lading only
+Shipment Date → Bill of Lading only
+EXTRACTION RULES (CRITICAL FIX)
+Extract ONLY clean atomic values per field.
+NEVER concatenate multiple values into one field.
+Remove all:
+duplicates
+symbols (#, quotes, extra commas)
+explanatory text
+LC reference noise inside fields
+Normalize outputs:
+Dates → YYYY-MM-DD
+Numbers → plain decimal format
+If multiple matches exist → take ONLY the first valid structured match after the label.
+COMPARISON LOGIC
+LC is the reference baseline
+Other documents are used ONLY to compare against LC
+NEVER let secondary documents overwrite LC values
+Output should highlight:
+MATCH
+MISMATCH
+MISSING DATA
+STRICT LIMITATION
+Do NOT add new features
+Do NOT modify UI
+Do NOT introduce new APIs or services
+Only fix extraction + mapping + validation logic
+GOAL
+
+The final system must behave like a professional trade compliance checker:
+
+Accurate LC-first extraction
+Clean field mapping
+No duplicated or noisy values
+Reliable comparison between documents
+
+Apply changes with minimal code edits and ensure the app runs immediately after changes

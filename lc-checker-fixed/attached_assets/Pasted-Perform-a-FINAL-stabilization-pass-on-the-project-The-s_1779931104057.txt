@@ -1,0 +1,93 @@
+Perform a FINAL stabilization pass on the project.
+
+The system currently has mixed architectures (Gemini + Express + leftover Supabase logic) causing inconsistent AI analysis and unstable extraction behavior.
+
+========================================
+
+1. KEEP ONLY GEMINI + EXPRESS
+   ========================================
+
+Use Gemini API through Express server only.
+
+Fix environment variable:
+
+FROM:
+process.env.ANTHROPIC_API_KEY
+
+TO:
+process.env.GEMINI_API_KEY
+
+========================================
+2. FIX FRONTEND → BACKEND CONNECTION
+====================================
+
+In vite.config.ts add:
+
+proxy: {
+'/api': 'http://localhost:5000'
+}
+
+Ensure frontend API calls always reach Express backend correctly.
+
+========================================
+3. REMOVE UNUSED SUPABASE LOGIC
+===============================
+
+Remove:
+
+* supabase/functions/
+* src/lib/supabaseClient.ts
+* unused VITE_SUPABASE env requirements
+
+Update .env.example to use:
+GEMINI_API_KEY
+
+========================================
+4. FIX FIELD_GROUPS TYPE ISSUE
+==============================
+
+In GenerateDocModal.tsx:
+Either:
+
+* remove 'containers' from FIELD_GROUPS
+  OR
+* add containers to DocumentFields type properly
+
+========================================
+5. KEEP EXISTING EXTRACTION FIXES
+=================================
+
+Do NOT revert:
+
+* mammoth DOCX extraction
+* line-based parsing
+* document type detection
+* fixed certificate/report layout
+
+========================================
+6. FINAL EXTRACTION STABILIZATION
+=================================
+
+Ensure:
+
+* strict line-by-line extraction
+* one clean value per field
+* no clause contamination
+* document-specific extraction only
+
+========================================
+7. FINAL GOAL
+=============
+
+Produce a stable single-architecture LC document checker:
+
+PDF/DOCX
+→ structured extraction
+→ document classification
+→ Gemini analysis
+→ clean certificate/report generation
+
+No Supabase.
+No mixed AI systems.
+No fallback confusion.
+No duplicated extraction paths.
